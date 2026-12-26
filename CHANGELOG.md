@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.3 – 2026-12-26
+
+The catalog knows the menu editor of Host Settings.
+
+- **Catalog:** Cockpit's Applications page describes Host Settings with its second tab, Cockpit,
+  which arranges Cockpit's own menu for all users or just for yourself, as its metainfo does since
+  0.4.0. In English and German. The other entries are level with their add-ons already, and the
+  package is unchanged apart from the catalog.
+
 ## 1.6.2 – 2026-11-01
 
 The catalog describes Status Board 0.4.0, Host Settings 0.3.0, Update Gaps 0.7.2 and Cron Jobs
