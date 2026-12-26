@@ -258,7 +258,11 @@
         without a login, and shows whether each channel accepted its last message. An external
         watchdog (Healthchecks or Uptime Kuma) can get a signal after every run, so that a
         notifier that stops or fails is noticed. Neither the watchdog nor a channel can tell
-        whether someone read a message. The notifier runs as a user of its own, never as root.
+        whether someone read a message. The notifier runs as a user of its own, never as root. A
+        second tab, Cockpit, arranges Cockpit's own menu on the server: the order and the names
+        of its entries and which of them it shows, for all users or just for yourself. It writes
+        only that into Cockpit's own override files and keeps everything else in them as it is;
+        what Cockpit's own pages show, it does not change.
       </p>
       <p xml:lang="de">
         Alle 5 Minuten liest der Notifier den Status der Azentrius-Add-ons auf dem Server über
@@ -274,7 +278,11 @@
         oder Uptime Kuma) kann nach jedem Lauf ein Signal bekommen, damit ein Notifier, der
         ausfällt oder scheitert, bemerkt wird. Ob jemand eine Nachricht gelesen hat, können
         weder der Wächter noch ein Kanal sagen. Der Notifier läuft als eigener Benutzer, nie als
-        root.
+        root. Ein zweiter Bereich, Cockpit, ordnet Cockpits eigenes Menü auf dem Server:
+        Reihenfolge und Namen der Einträge und welche davon es zeigt, für alle Benutzer oder nur
+        für Sie selbst. Er schreibt nur diese Angaben in Cockpits eigene Override-Dateien und
+        lässt alles andere darin, wie es ist; was Cockpits eigene Seiten zeigen, ändert er
+        nicht.
       </p>
     </description>
     <extends>org.cockpit_project.cockpit</extends>
