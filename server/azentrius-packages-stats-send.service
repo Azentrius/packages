@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=packages.azentrius.com: show today's sums in Plausible
+Documentation=https://github.com/Azentrius/packages
+
+[Service]
+Type=oneshot
+User=azentrius-stats
+Group=azentrius-stats
+# PLAUSIBLE_SITE=…; without the file or the name nothing is sent.
+EnvironmentFile=-/etc/azentrius-packages/stats.env
+ExecStart=/usr/local/bin/azentrius-packages-stats send
+StateDirectory=azentrius-packages-stats
+StateDirectoryMode=0750
+UMask=0027
+TimeoutStartSec=5min
+
+# Hardening: it sees the sums, never the access log, and reaches this machine only.
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET AF_INET6
+InaccessiblePaths=-/var/lib/azentrius-packages -/var/log
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes

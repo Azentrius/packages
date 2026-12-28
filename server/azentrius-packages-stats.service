@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=packages.azentrius.com: count the servers that use it (sums only)
+Documentation=https://github.com/Azentrius/packages
+OnSuccess=azentrius-packages-stats-send.service
+
+[Service]
+Type=oneshot
+User=azentrius-stats
+Group=azentrius-stats
+ExecStart=/usr/local/bin/azentrius-packages-stats count
+StateDirectory=azentrius-packages-stats
+StateDirectoryMode=0750
+UMask=0027
+TimeoutStartSec=10min
+
+# Hardening: it reads what strangers wrote into the log, so it has no network, no way to the signing
+# key and none to the logs of other sites.
+PrivateNetwork=yes
+InaccessiblePaths=-/var/lib/azentrius-packages -/var/log/nginx
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes

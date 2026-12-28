@@ -83,7 +83,8 @@ with nginx and certbot, and brings it up to date when run again:
   the script stops if that key is not `repository/azentrius.asc`,
 - the web root `/var/www/packages.azentrius.de` (`apt/`, `rpm/`, `azentrius.asc`, the stable names
   `azentrius-repository.deb` and `.rpm`),
-- nginx with a Let's Encrypt certificate, and the timer `azentrius-packages.timer`.
+- nginx with a Let's Encrypt certificate, and the timer `azentrius-packages.timer`,
+- the usage count (below) with its timer `azentrius-packages-stats.timer`.
 
 The repository also answers as packages.azentrius.de, its first name, with the same files and no
 redirect, so servers set up before `azentrius-repository` 1.2.0 keep working until their next
@@ -98,6 +99,37 @@ sudo -u azentrius-packages GNUPGHOME=/var/lib/azentrius-packages/gnupg \
     azentrius-packages publish                            # rebuild the metadata only
 ```
 
+### Usage count
+
+`azentrius-packages-stats` counts how many servers use the repository. Every day at 23:50 it reads the
+site's access log (`/var/log/azentrius-packages`, deleted after about nine days) and keeps only sums in
+`/var/lib/azentrius-packages-stats/daily.jsonl`: addresses that asked for updates, by package manager and
+system, addresses that took a package, by version, and set-ups. It stores no addresses, hashed neither,
+and the add-ons themselves report nothing. An address is not exactly a server, and a download is not an
+installation, so the numbers show size and direction, no more.
+
+```bash
+sudo azentrius-packages-stats show                       # by week
+sudo systemctl start azentrius-packages-stats.service    # count now
+```
+
+Own servers stay out when their addresses are in `/etc/azentrius-packages/stats-exclude`. The count has
+a user of its own (`azentrius-stats`), no network and no access to the signing key.
+
+A second service can show the day's sums in a [Plausible](https://plausible.io) on the same server. It
+reads the sums only, reaches only this machine and sends numbered stand-ins (10.0.0.1, 10.0.0.2, …)
+instead of addresses. To turn it on, add the site in Plausible with the server's time zone, add the
+goals `Package download` and `Repository setup`, and name the site:
+
+```bash
+echo 'PLAUSIBLE_SITE=packages.azentrius.com' | sudo tee /etc/azentrius-packages/stats.env
+sudo PLAUSIBLE_SITE=packages.azentrius.com azentrius-packages-stats send --test
+```
+
+Plausible cannot recognize a stand-in on another day, so only its numbers for single days mean servers.
+
+### New add-ons
+
 A new add-on needs an entry in `REPOS` (in `server/azentrius-packages.py`) and in the catalog
 `repository/azentrius.xml`, then a release of this repository, which brings the catalog to the
 servers that use it, and `sudo sh server/setup.sh` run again on the server from a checkout with the
@@ -109,7 +141,7 @@ new entry: the sync runs the copy of the tool that `setup.sh` installed as
 ```bash
 pip install -r test/requirements.txt
 make lint           # shellcheck, ruff
-make check          # catalog as Cockpit reads it, version and changelog, the server tool compiles
+make check          # catalog as Cockpit reads it, version and changelog, the server tools compile, tests of the usage count
 make packages       # dist/azentrius-repository_X.Y.Z-1_all.deb and -X.Y.Z-1.noarch.rpm
 ```
 

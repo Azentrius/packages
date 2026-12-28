@@ -52,6 +52,11 @@ sudo dnf install https://packages.azentrius.com/azentrius-repository.rpm</code><
     Every package here was built by the release workflow of its own GitHub repository; this server checks
     that before it adds a package. How it works: <a href="https://github.com/Azentrius/packages">Azentrius/packages</a>.</p>
 
+  <h2>What is counted</h2>
+  <p>Once a day this server counts how many addresses ask for updates and take which package, and keeps only
+    the sums. The access log with the addresses is deleted after about nine days. The add-ons themselves
+    report nothing.</p>
+
   <h2 lang="de">Deutsch</h2>
   <p lang="de">Das Paket-Repository der Azentrius-Erweiterungen für Cockpit. Richten Sie es einmal mit den
     Befehlen oben ein; danach zeigt Cockpit die Erweiterungen unter <strong>Anwendungen</strong> zur Installation
@@ -60,6 +65,9 @@ sudo dnf install https://packages.azentrius.com/azentrius-repository.rpm</code><
   <p lang="de">RHEL und davon abgeleitete Systeme verwenden dieselben Befehle wie Fedora; getestet ist die
     Einrichtung nur unter Fedora. Für openSUSE bietet dieses Repository keine Einrichtung: Installieren Sie dort das
     <code>.rpm</code> aus dem GitHub-Release der jeweiligen Erweiterung.</p>
+  <p lang="de">Einmal am Tag zählt dieser Server, wie viele Adressen nach Updates fragen und welches Paket laden, und
+    behält nur die Summen. Das Zugriffsprotokoll mit den Adressen wird nach etwa neun Tagen gelöscht. Die
+    Erweiterungen selbst melden nichts.</p>
 </main>
 </body>
 </html>

@@ -14,6 +14,9 @@ cd "$(dirname "$0")/.."
 
 user=azentrius-packages
 home=/var/lib/azentrius-packages
+# Counts the servers from the access log; a user of its own, so that it never reaches the signing key.
+stats=azentrius-stats
+logs=/var/log/azentrius-packages
 # Paths and the certificate keep the first name, packages.azentrius.de, so that an update finds the
 # existing set-up. The site answers under both names (see server/nginx.conf).
 name=packages.azentrius.de
@@ -57,6 +60,24 @@ install -m 755 server/azentrius-packages.py /usr/local/bin/azentrius-packages
 install -m 644 server/azentrius-packages.service server/azentrius-packages.timer /etc/systemd/system/
 install -m 644 -o "$user" -g "$user" server/index.html repository/azentrius.asc "$web/"
 
+echo "== usage count"
+if ! id "$stats" > /dev/null 2>&1; then
+    useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin "$stats"
+fi
+install -m 755 server/azentrius-packages-stats.py /usr/local/bin/azentrius-packages-stats
+install -m 644 server/azentrius-packages-stats.service server/azentrius-packages-stats.timer \
+    server/azentrius-packages-stats-send.service /etc/systemd/system/
+# nginx's workers open the log again after a rotation, so they must get into the directory.
+install -d -m 755 "$logs"
+[ -e "$logs/access.log" ] || install -m 640 -o www-data -g "$stats" /dev/null "$logs/access.log"
+install -m 644 server/logrotate.conf /etc/logrotate.d/azentrius-packages
+install -d -m 755 /etc/azentrius-packages
+if [ ! -e /etc/azentrius-packages/stats-exclude ]; then
+    echo "# Own servers that do not count: one address or network a line." > /etc/azentrius-packages/stats-exclude
+    chown "root:$stats" /etc/azentrius-packages/stats-exclude
+    chmod 640 /etc/azentrius-packages/stats-exclude
+fi
+
 echo "== nginx and certificate"
 if [ ! -f "/etc/letsencrypt/live/$name/fullchain.pem" ]; then
     # First the challenge over plain HTTP, then the full site.
@@ -73,7 +94,7 @@ nginx -t -q && systemctl reload nginx
 
 echo "== timer and first run"
 systemctl daemon-reload
-systemctl enable --now azentrius-packages.timer
+systemctl enable --now azentrius-packages.timer azentrius-packages-stats.timer
 systemctl start azentrius-packages.service
 journalctl -u azentrius-packages.service -n 20 --no-pager -o cat
 echo "Done: https://$domain/"
