@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.7.0 – 2026-12-28
+
+The server counts how many servers use the repository, without keeping who they are.
+
+- **Usage count:** `azentrius-packages-stats` counts, once a day and from the web server's access log,
+  the addresses that ask for updates, that take a package (by version) and that set the repository up.
+  Only the sums are kept; no address, hashed or not, and no complete user agent is stored. The add-ons
+  themselves report nothing. It runs as a user of its own, without network and without access to the
+  signing key.
+- **Plausible (optional):** with a site set in `/etc/azentrius-packages/stats.env`, the day's sums are
+  shown in a Plausible on the same server, under numbered stand-ins instead of addresses.
+- **Access log:** the site has a log of its own, deleted after about nine days instead of two weeks.
+- The web page and the README say what is counted. The package `azentrius-repository` is unchanged
+  apart from its version.
+
 ## 1.6.3 – 2026-12-26
 
 The catalog knows the menu editor of Host Settings.

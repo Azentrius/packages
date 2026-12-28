@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=packages.azentrius.com: count the servers that use it every day
+
+[Timer]
+# Shortly before midnight, because Plausible files numbers under the moment they arrive.
+OnCalendar=*-*-* 23:50:00
+AccuracySec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

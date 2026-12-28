@@ -10,11 +10,12 @@ SOURCE_DATE_EPOCH ?= $(shell git log -1 --format=%ct 2>/dev/null || date +%s)
 all:
 	@echo "Nothing to build. Try: make check, make lint, make packages"
 
-# The catalog, the version and its changelog section, the server tool compiles.
+# The catalog, the version and its changelog section, the server tools compile, the count's tests.
 check:
 	python3 tools/check-catalog.py repository/azentrius.xml
 	sh tools/check-version.sh
-	python3 -m py_compile server/azentrius-packages.py
+	python3 -m py_compile server/azentrius-packages.py server/azentrius-packages-stats.py
+	python3 -m unittest discover -s test
 
 # As in CI (the tools: pip install -r test/requirements.txt).
 lint:
